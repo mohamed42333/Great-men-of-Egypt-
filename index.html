@@ -130,6 +130,75 @@
   #seek::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--gold-soft); border:3px solid var(--gold); }
   #seek::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--gold-soft); border:3px solid var(--gold); }
   button:focus-visible, select:focus-visible, input:focus-visible, #seek:focus-visible { outline:3px solid var(--gold-soft); outline-offset:2px; }
+
+
+
+
+
+.salawat-card {
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 25px 15px;
+    margin: 20px 0;
+    box-shadow: 0 0 0 6px rgba(201,162,75,.08),
+                0 15px 35px rgba(0,0,0,.3);
+}
+
+.salawat-icon {
+    font-size: 3rem;
+    color: var(--gold);
+}
+
+.salawat-card h2 {
+    color: var(--gold-soft);
+    font-family: "Aref Ruqaa", serif;
+    font-size: 2rem;
+    margin: 5px 0;
+}
+
+.salawat-card p {
+    color: var(--muted);
+    margin: 8px 0 18px;
+}
+
+#salawatBtn {
+    background: var(--gold);
+    color: var(--bg);
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 24px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 8px 24px rgba(201,162,75,.25);
+}
+
+#salawatBtn:hover {
+    background: #dcb85f;
+    transform: translateY(-3px);
+}
+
+@media(max-width:520px) {
+    .salawat-card {
+        padding: 20px 12px;
+    }
+
+    #salawatBtn {
+        width: 100%;
+        font-size: 1rem;
+    }
+}
+
+
+
+
+
+
+
+  
 </style>
 
   <meta name="google-site-verification" content="7ThnywcZcPqMuVoGNHCW9rxjeq9nn9_PwMIXgp57OQE" />
@@ -149,6 +218,21 @@
 
 <main>
   <div class="controls">
+
+<div class="salawat-card">
+    <div class="salawat-icon">ﷺ</div>
+    <h2>الصلاة على النبي</h2>
+    <p>اللهم صلِّ وسلم وبارك على نبينا محمد</p>
+
+    <button id="salawatBtn" onclick="playSalawat()">
+        🔊 استمع للصلاة على النبي
+    </button>
+
+    <audio id="salawatAudio" src="salawat.mp3"></audio>
+</div>
+
+
+    
   <input id="reciterSearch" type="search"
     placeholder="🔍 ابحث عن القارئ...">
 
@@ -667,6 +751,25 @@ const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
     $("cSend").disabled = false;
   };
 
+
+
+function playSalawat() {
+    const audio = $("salawatAudio");
+
+    if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+    audio.play().catch(() => {
+        alert("تعذر تشغيل الصوت، تأكد من وجود ملف الصوت.");
+    });
+}
+
+
+
+
+  
   start();
   route();
 </script>
