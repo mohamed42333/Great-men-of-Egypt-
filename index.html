@@ -146,26 +146,8 @@
                 0 15px 35px rgba(0,0,0,.3);
 }
 
-.salawat-icon {
-    font-size: 3rem;
-    color: var(--gold);
-}
 
-.salawat-card h2 {
-    color: var(--gold-soft);
-    font-family: "Aref Ruqaa", serif;
-    font-size: 2rem;
-    margin: 5px 0;
-}
 
-.salawat-card p {
-    color: var(--muted);
-    margin: 8px 0 18px;
-}
-
-#salawatBtn {
-    background: var(--gold);
-    color: var(--bg);
     border: 0;
     border-radius: 14px;
     padding: 13px 24px;
@@ -176,19 +158,38 @@
     box-shadow: 0 8px 24px rgba(201,162,75,.25);
 }
 
-#salawatBtn:hover {
-    background: #dcb85f;
-    transform: translateY(-3px);
+header {
+    position: relative;
 }
 
-@media(max-width:520px) {
-    .salawat-card {
-        padding: 20px 12px;
-    }
+#salawatBtn {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    border-radius: 25px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    transition: .3s;
+}
 
+#salawatBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(201,162,75,.3);
+}
+
+@media (max-width: 520px) {
     #salawatBtn {
-        width: 100%;
-        font-size: 1rem;
+        top: 8px;
+        right: 8px;
+        font-size: 12px;
+        padding: 7px 10px;
     }
 }
 
@@ -209,6 +210,16 @@
   <h1>أصوات القرّاء</h1>
   <p>اختر القارئ ثم السورة واستمع</p>
 </header>
+
+<button id="salawatBtn" onclick="playSalawat()">
+  ﷺ صلِّ على النبي
+</button>
+
+<audio id="salawatAudio" src="salawat.mp3"></audio>
+
+
+
+  
 <div class="salat">اللهم صلِّ وسلِّم وبارك على نبينا محمد ﷺ</div>
 <nav class="nav">
   <a href="#prayer">مواعيد الصلاة<small>وكم باقي على الأذان</small></a>
@@ -219,17 +230,6 @@
 <main>
   <div class="controls">
 
-<div class="salawat-card">
-    <div class="salawat-icon">ﷺ</div>
-    <h2>الصلاة على النبي</h2>
-    <p>اللهم صلِّ وسلم وبارك على نبينا محمد</p>
-
-    <button id="salawatBtn" onclick="playSalawat()">
-        🔊 استمع للصلاة على النبي
-    </button>
-
-    <audio id="salawatAudio" src="salawat.mp3"></audio>
-</div>
 
 
     
@@ -756,14 +756,12 @@ const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
 function playSalawat() {
     const audio = $("salawatAudio");
 
-    if (!audio.paused) {
+    if (audio.paused) {
+        audio.play();
+    } else {
         audio.pause();
         audio.currentTime = 0;
     }
-
-    audio.play().catch(() => {
-        alert("تعذر تشغيل الصوت، تأكد من وجود ملف الصوت.");
-    });
 }
 
 
