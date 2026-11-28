@@ -247,16 +247,29 @@ header {
 
 
 
-  .hint {
-    color: #e3c477;
-    font-size: 14px;
-    margin-top: 12px;
-    animation: move 1s infinite alternate;
+  .attention {
+    text-align: center;
+    color: #e5ca83;
+    margin-bottom: 8px;
+    animation: point 0.8s infinite alternate;
 }
 
-@keyframes move {
-    from { transform: translateY(0); }
-    to { transform: translateY(6px); }
+.attention span {
+    font-size: 30px;
+}
+
+.attention p {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+@keyframes point {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(8px);
+    }
 }
   
 
@@ -297,7 +310,14 @@ header {
   <h1>أصوات القرّاء</h1>
   <p>اختر القارئ ثم السورة واستمع</p>
 </header>
-<p class="hint">👇دوس هنا </p>
+<div class="attention">
+    <span>👇</span>
+    <p>اضغط هنا</p>
+</div>
+
+<a href="radio.html" class="official-btn">
+    📻 إذاعة القرآن الكريم
+</a>
 <button id="salawatBtn" onclick="playSalawat()">
   ﷺ صلِّ على النبي
 </button>
