@@ -245,31 +245,20 @@ header {
 }
 
 
-.my-btn {
-    position: relative;
-    display: inline-block;
-    padding: 18px 30px;
-    background: #c5a45d;
-    color: #102017;
-    text-decoration: none;
-    border-radius: 15px;
-}
 
-.attention {
-    position: absolute;
-    top: -35px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 27px;
-    animation: point 0.7s infinite alternate;
+ .attention {
+    text-align: center;
+    color: #d8b875;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 10px;
+    animation: point 0.8s infinite alternate;
 }
 
 @keyframes point {
-    from { top: -35px; }
-    to { top: -45px; }
+    from { transform: translateY(0); }
+    to { transform: translateY(7px); }
 }
-
-  
   
 
 
@@ -317,7 +306,9 @@ header {
 
  
 <button id="salawatBtn" onclick="playSalawat()">
-   <span class="attention">👇</span>
+ <div class="attention">
+    👆 دوس هنا
+</div>
   ﷺ صلِّ على النبي
 </button>
 
