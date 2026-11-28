@@ -764,97 +764,111 @@ $("reciterSearch").oninput = function () {
   }
   function trackerStop() { clearInterval(tTimer); }
 
-  // ===== تواصل معنا (الإرسال لبوت تيليجرام) =====
-  const TG_TOKEN = "8776378005:AAG_tz-QkY1h0Hdy_Hlb7C0DLcYbtm4AdKE";
-  const TG_CHAT = "5621659197";
-  const RLABELS = ["ضعيف", "مقبول", "جيد", "جيد جدًا", "ممتاز"];
-  let rating = 0;
+  
+// ===== تواصل معنا عبر Google Apps Script =====
 
-  function drawStars() {
-    $("stars").innerHTML = [1, 2, 3, 4, 5].map(n =>
-      `<button type="button" class="star ${n <= rating ? "on" : ""}" role="radio" aria-checked="${n === rating}" aria-label="${n} من 5" onclick="setRate(${n})">★</button>`).join("");
-    $("rtxt").textContent = rating ? RLABELS[rating - 1] + " (" + rating + "/5)" : "اضغط على النجوم للتقييم";
-  }
-  function setRate(n) { rating = n; drawStars(); }
+const SCRIPT_URL = "ضع_رابط_Web_app_URL_هنا";
+
+const RLABELS = ["ضعيف", "مقبول", "جيد", "جيد جدًا", "ممتاز"];
+let rating = 0;
+
+function drawStars() {
+  $("stars").innerHTML = [1, 2, 3, 4, 5].map(n =>
+    `<button type="button" class="star ${n <= rating ? "on" : ""}"
+    role="radio" aria-checked="${n === rating}"
+    aria-label="${n} من 5" onclick="setRate(${n})">★</button>`
+  ).join("");
+
+  $("rtxt").textContent = rating
+    ? RLABELS[rating - 1] + " (" + rating + "/5)"
+    : "اضغط على النجوم للتقييم";
+}
+
+function setRate(n) {
+  rating = n;
   drawStars();
+}
 
-  function cmsg(t, c) { $("cMsg").textContent = t; $("cMsg").className = "cmsg " + (c || ""); }
+drawStars();
 
-  $("cSend").onclick = async () => {
-    const name = $("cName").value.trim();
-    const note = $("cNote").value.trim();
+function cmsg(t, c) {
+  $("cMsg").textContent = t;
+  $("cMsg").className = "cmsg " + (c || "");
+}
 
-    if ($("cHp").value) return cmsg("تم الإرسال، شكرًا لك!", "ok");
-    if (!name) return cmsg("اكتب اسمك من فضلك.", "err");
+$("cSend").onclick = async () => {
+  const name = $("cName").value.trim();
+  const note = $("cNote").value.trim();
 
-    // انتظار تحميل بيانات التحقق من أرقام الدول
-    await iti.promise;
+  if ($("cHp").value)
+    return cmsg("تم الإرسال، شكرًا لك!", "ok");
 
-    // التحقق من رقم الهاتف حسب الدولة المختارة
-    if (!phoneInput.value.trim())
-      return cmsg("اكتب رقم هاتفك من فضلك.", "err");
+  if (!name)
+    return cmsg("اكتب اسمك من فضلك.", "err");
 
-    if (!iti.isValidNumber())
-      return cmsg("رقم الهاتف غير صحيح للدولة المختارة.", "err");
+  await iti.promise;
 
-    // الحصول على الرقم بالصيغة الدولية مع مفتاح الدولة
-    const phone = iti.getNumber();
+  if (!phoneInput.value.trim())
+    return cmsg("اكتب رقم هاتفك من فضلك.", "err");
 
-    if (!TG_TOKEN || !TG_CHAT)
-      return cmsg("الإرسال لم يُفعّل بعد: بيانات البوت غير موجودة.", "err");
+  if (!iti.isValidNumber())
+    return cmsg("رقم الهاتف غير صحيح للدولة المختارة.", "err");
 
-    let last = 0;
-    try { last = +localStorage.getItem("lastSend") || 0; } catch (e) {}
-    if (Date.now() - last < 10000)
-      return cmsg("استنى عشر ثوانى قبل ما ترسل رسالة تانية.", "err");
+  const phone = iti.getNumber();
+  const waNumber = phone.replace(/\D/g, "");
+  const waUrl = "https://wa.me/" + waNumber;
 
-    const text = [
-      "📩 رسالة جديدة من الموقع",
-      "👤 الاسم: " + name,
-      "📞 الهاتف: " + phone,
-      "⭐ التقييم: " + (rating ? "★".repeat(rating) + "☆".repeat(5 - rating) + " (" + rating + "/5)" : "بدون تقييم"),
-      "📝 الملاحظة: " + (note || "—")
-    ].join("\n");
+  let last = 0;
+  try {
+    last = +localStorage.getItem("lastSend") || 0;
+  } catch (e) {}
 
-    $("cSend").disabled = true;
-    cmsg("جاري الإرسال...");
+  if (Date.now() - last < 10000)
+    return cmsg("استنى عشر ثواني قبل ما ترسل رسالة تانية.", "err");
+
+  $("cSend").disabled = true;
+  cmsg("جاري الإرسال...");
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({
+        name: name,
+        phone: phone,
+        note: note,
+        rating: rating
+          ? RLABELS[rating - 1] + " (" + rating + "/5)"
+          : "بدون تقييم",
+        waUrl: waUrl
+      })
+    });
+
     try {
-      const waNumber = phone.replace(/\D/g, "");
-const waUrl = "https://wa.me/" + waNumber;
+      localStorage.setItem("lastSend", String(Date.now()));
+    } catch (e) {}
 
-const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    chat_id: TG_CHAT,
-    text: text,
-    reply_markup: {
-      inline_keyboard: [
-        [
-          {
-            text: "💬 التواصل عبر واتساب",
-            url: waUrl
-          }
-        ]
-      ]
-    }
-  })
-});
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.description);
-      try { localStorage.setItem("lastSend", String(Date.now())); } catch (e) {}
-      $("cName").value = "";
-      phoneInput.value = "";
-      iti.setCountry("eg");
-      $("cNote").value = "";
-      rating = 0;
-      drawStars();
-      cmsg("تم الإرسال، شكرًا لك!", "ok");
-    } catch (e) {
-      cmsg("تعذّر الإرسال، حاول مرة أخرى.", "err");
-    }
-    $("cSend").disabled = false;
-  };
+    $("cName").value = "";
+    phoneInput.value = "";
+    iti.setCountry("eg");
+    $("cNote").value = "";
+    rating = 0;
+    drawStars();
+
+    cmsg("تم إرسال الطلب، شكرًا لك!", "ok");
+
+  } catch (e) {
+    cmsg("تعذّر الإرسال، حاول مرة أخرى.", "err");
+  }
+
+  $("cSend").disabled = false;
+};
+
+  
+  
+
+    
+ 
 
 
 
