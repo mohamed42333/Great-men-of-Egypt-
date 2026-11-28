@@ -245,7 +245,29 @@ header {
 }
 
 
+.my-btn {
+    position: relative;
+    display: inline-block;
+    padding: 18px 30px;
+    background: #c5a45d;
+    color: #102017;
+    text-decoration: none;
+    border-radius: 15px;
+}
 
+.attention {
+    position: absolute;
+    top: -35px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 27px;
+    animation: point 0.7s infinite alternate;
+}
+
+@keyframes point {
+    from { top: -35px; }
+    to { top: -45px; }
+}
 
   
   
@@ -294,7 +316,8 @@ header {
 </a>
 
  
-<button id="salawatBtn" onclick="playSalawat()"  <span class="attention">👇</span>>
+<button id="salawatBtn" onclick="playSalawat()">
+   <span class="attention">👇</span>
   ﷺ صلِّ على النبي
 </button>
 
