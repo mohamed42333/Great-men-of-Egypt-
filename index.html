@@ -247,30 +247,7 @@ header {
 
 
 
-  .attention {
-    text-align: center;
-    color: #e5ca83;
-    margin-bottom: 8px;
-    animation: point 0.8s infinite alternate;
-}
-
-.attention span {
-    font-size: 30px;
-}
-
-.attention p {
-    font-size: 14px;
-    font-weight: bold;
-}
-
-@keyframes point {
-    from {
-        transform: translateY(0);
-    }
-    to {
-        transform: translateY(8px);
-    }
-}
+  
   
 
 
@@ -316,11 +293,8 @@ header {
     📻 إذاعة القرآن الكريم
 </a>
 
-  <div class="attention">
-    <span>👇</span>
-    <p>اضغط هنا</p>
-</div>
-<button id="salawatBtn" onclick="playSalawat()">
+ 
+<button id="salawatBtn" onclick="playSalawat()"  <span class="attention">👇</span>>
   ﷺ صلِّ على النبي
 </button>
 
