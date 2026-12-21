@@ -1047,21 +1047,56 @@ function playSalawat() {
     width: 64px;
   }
 
+    .time-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid rgba(15, 118, 110, 0.3);
+    border-radius: 12px;
+    padding: 6px 0; /* إلغاء الهوامش الجانبية */
+    width: 72px; /* توسيع الصندوق قليلاً */
+    box-sizing: border-box;
+    overflow: hidden; /* منع أي خروج خارج الحدود */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
   .time-box:focus-within {
     border-color: #0f766e;
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15);
   }
 
   .time-box input {
-    width: 100%;
-    border: none;
-    outline: none;
-    text-align: center;
-    font-size: 19px;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important; /* إزالة أي padding موروث من موقعك */
+    margin: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    font-size: 18px !important;
     font-weight: bold;
     color: #0f172a;
-    background: transparent;
+    background: transparent !important;
     font-family: inherit;
+    -moz-appearance: textfield; /* إخفاء الأسهم في فايرفوكس */
   }
+
+  .time-box input::-webkit-inner-spin-button,
+  .time-box input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .time-box label {
+    display: block;
+    font-size: 10px;
+    color: #475569;
+    font-weight: bold;
+    margin-top: 2px;
+  }
+
 
   .time-box input::-webkit-inner-spin-button,
   .time-box input::-webkit-outer-spin-button {
