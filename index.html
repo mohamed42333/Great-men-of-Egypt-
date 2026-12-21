@@ -478,8 +478,101 @@ async function start() {
   `<option value="${i}">${c.name}</option>`
 ).join("");
 
+
+
+function normalizeArabic(text) {
+  return text
+    .toLowerCase()
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/\s+/g, "");
+}
+
+
+function editDistance(a, b) {
+  const dp = Array.from(
+    { length: a.length + 1 },
+    () => Array(b.length + 1).fill(0)
+  );
+
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] +
+          (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+  }
+
+  return dp[a.length][b.length];
+}
+
+
+function matchesReciter(name, query) {
+  const cleanName = normalizeArabic(name);
+  const cleanQuery = normalizeArabic(query);
+
+  if (!cleanQuery) return true;
+
+  if (cleanName.includes(cleanQuery)) return true;
+
+  const maxErrors = cleanQuery.length >= 7 ? 2 : 1;
+
+  
+  for (
+    let length = Math.max(1, cleanQuery.length - maxErrors);
+    length <= cleanQuery.length + maxErrors;
+    length++
+  ) {
+    for (
+      let i = 0;
+      i <= cleanName.length - length;
+      i++
+    ) {
+      const part = cleanName.slice(i, i + length);
+
+      if (editDistance(part, cleanQuery) <= maxErrors) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+
 $("reciterSearch").oninput = function () {
-  const q = this.value.trim().toLowerCase();
+  const q = this.value.trim();
+
+  const filtered = reciters
+    .map((c, i) => ({ name: c.name, index: i }))
+    .filter(c => matchesReciter(c.name, q));
+
+  const select = $("reciter");
+  select.innerHTML = "";
+
+  filtered.forEach(c => {
+    select.add(new Option(c.name, c.index));
+  });
+
+  if (filtered.length > 0) {
+    select.value = filtered[0].index;
+    $("msg").textContent = "";
+    chooseReciter();
+  } else {
+    $("riwaya").innerHTML = "";
+    $("list").innerHTML = "";
+    $("msg").textContent = "لم يتم العثور على قارئ بهذا الاسم.";
+  }
+};
+
 
   const filtered = reciters
     .map((c, i) => ({ name: c.name, index: i }))
