@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -13,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="ar.png">
   
-
+<!-- مكتبة اختيار الدولة والتحقق من رقم الهاتف -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 <style>
@@ -430,7 +429,7 @@ header {
   </main>
 </div>
 
-
+<!-- مكتبة الهاتف -->
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 <script>
@@ -439,7 +438,7 @@ header {
 
   const $ = id => document.getElementById(id);
 
-  
+  // إعداد اختيار الدولة والتحقق من رقم الهاتف
   const phoneInput = $("cPhone");
 
   const iti = window.intlTelInput(phoneInput, {
@@ -478,101 +477,8 @@ async function start() {
   `<option value="${i}">${c.name}</option>`
 ).join("");
 
-
-
-function normalizeArabic(text) {
-  return text
-    .toLowerCase()
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْـ]/g, "")
-    .replace(/\s+/g, "");
-}
-
-
-function editDistance(a, b) {
-  const dp = Array.from(
-    { length: a.length + 1 },
-    () => Array(b.length + 1).fill(0)
-  );
-
-  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] +
-          (a[i - 1] === b[j - 1] ? 0 : 1)
-      );
-    }
-  }
-
-  return dp[a.length][b.length];
-}
-
-
-function matchesReciter(name, query) {
-  const cleanName = normalizeArabic(name);
-  const cleanQuery = normalizeArabic(query);
-
-  if (!cleanQuery) return true;
-
-  if (cleanName.includes(cleanQuery)) return true;
-
-  const maxErrors = cleanQuery.length >= 7 ? 2 : 1;
-
-  
-  for (
-    let length = Math.max(1, cleanQuery.length - maxErrors);
-    length <= cleanQuery.length + maxErrors;
-    length++
-  ) {
-    for (
-      let i = 0;
-      i <= cleanName.length - length;
-      i++
-    ) {
-      const part = cleanName.slice(i, i + length);
-
-      if (editDistance(part, cleanQuery) <= maxErrors) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
-
 $("reciterSearch").oninput = function () {
-  const q = this.value.trim();
-
-  const filtered = reciters
-    .map((c, i) => ({ name: c.name, index: i }))
-    .filter(c => matchesReciter(c.name, q));
-
-  const select = $("reciter");
-  select.innerHTML = "";
-
-  filtered.forEach(c => {
-    select.add(new Option(c.name, c.index));
-  });
-
-  if (filtered.length > 0) {
-    select.value = filtered[0].index;
-    $("msg").textContent = "";
-    chooseReciter();
-  } else {
-    $("riwaya").innerHTML = "";
-    $("list").innerHTML = "";
-    $("msg").textContent = "لم يتم العثور على قارئ بهذا الاسم.";
-  }
-};
-
+  const q = this.value.trim().toLowerCase();
 
   const filtered = reciters
     .map((c, i) => ({ name: c.name, index: i }))
@@ -859,7 +765,7 @@ $("reciterSearch").oninput = function () {
   function trackerStop() { clearInterval(tTimer); }
 
   
-
+// ===== تواصل معنا عبر Google Apps Script =====
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby37gGkYYvXn2CswGJMjdBMXcLUW4DV89qknpshNK2XXZFXGOZ9d4wwfqAdUsr7kX5adg/exec";
 
@@ -997,7 +903,7 @@ function playSalawat() {
   };
 </script>
 
-
+<!-- 2. تنسيق الدائرة والقائمة المتجاوبة مع جميع الشاشات -->
 <style>
   .floating-timer-circle {
     position: fixed;
@@ -1244,7 +1150,9 @@ function playSalawat() {
     transition: width 1s linear;
   }
 
-
+  /* ========================================================= */
+  /* ضبط التجاوب التام مع شاشات الهواتف والتابلت (Responsive)   */
+  /* ========================================================= */
   @media (max-width: 768px) {
     .floating-timer-circle {
       bottom: 18px;
@@ -1254,7 +1162,7 @@ function playSalawat() {
       font-size: 22px;
     }
 
-   
+    /* توسيط القائمة في الشاشة على الموبايل والتابلت لتبقى واضحة فوق لوحة المفاتيح */
     .glass-timer-popover {
       left: 50%;
       bottom: auto;
@@ -1269,13 +1177,13 @@ function playSalawat() {
       transform: translate(-50%, -50%) scale(1);
     }
 
-
+    /* منع المتصفح من عمل تكبير تلقائي (Zoom) عند الكتابة في الآيفون */
     .time-box input {
       font-size: 16px !important;
     }
   }
 
-
+  /* ضبط خاص للشاشات الصغيرة جدًا (عرض أقل من 360px) */
   @media (max-width: 360px) {
     .time-box {
       width: 62px;
@@ -1290,7 +1198,7 @@ function playSalawat() {
   }
 </style>
 
-
+<!-- 3. عناصر الدائرة والقائمة المنبثقة (توضع قبل إغلاق </body>) -->
 <button type="button" id="timerCircleBtn" class="floating-timer-circle" title="مؤقت إيقاف التلاوة">
   ⏱️
 </button>
@@ -1337,7 +1245,7 @@ function playSalawat() {
     </div>
   </div>
 </div>
-
+<!-- 4. كود التشغيل والتحكم الكامل والمغلق (يُوضع قبل </body> مباشرة) -->
 <script>
   const circleBtn = document.getElementById('timerCircleBtn');
   const glassMenu = document.getElementById('glassTimerMenu');
@@ -1452,16 +1360,16 @@ function playSalawat() {
 
 
 
-
+<!-- بداية شريط التاريخ الهجري والترحيب التلقائي -->
 <div id="hijri-date-banner" style="max-width: 720px; margin: 12px auto 20px auto; padding: 10px 18px; border-radius: 50px; background: linear-gradient(90deg, #f0fdfa, #ffffff, #f0fdfa); border: 1px solid #99f6e4; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; direction: rtl; font-family: inherit; font-size: 14px;">
   
-
+  <!-- الترحيب التلقائي حسب توقيت اليوم -->
   <div style="display: flex; align-items: center; gap: 6px; color: #0f766e; font-weight: bold;">
     <span id="time-greeting-icon">☀️</span>
     <span id="time-greeting-text">طاب يومك بذكر الله</span>
   </div>
 
-
+  <!-- التاريخ الهجري والميلادي -->
   <div style="display: flex; align-items: center; gap: 8px; color: #334155; font-weight: bold; font-size: 13px;">
     <span>📅</span>
     <span id="hijri-date-text">جاري ضبط التاريخ...</span>
@@ -1475,7 +1383,7 @@ function playSalawat() {
     const now = new Date();
     const hour = now.getHours();
 
-
+    // 1. تحديد الترحيب والأيقونة حسب وقت الزائر
     const greetingTextEl = document.getElementById('time-greeting-text');
     const greetingIconEl = document.getElementById('time-greeting-icon');
 
@@ -1493,6 +1401,7 @@ function playSalawat() {
       greetingTextEl.innerText = 'طابت ليلتك بذكر الله وتلاوة القرآن';
     }
 
+    // 2. استخراج التاريخ الهجري تلقائيًا بدقة باستخدام تقويم أم القرى
     try {
       const hijriFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
         weekday: 'long',
@@ -1505,7 +1414,7 @@ function playSalawat() {
       document.getElementById('hijri-date-text').innerText = 'التقويم الهجري';
     }
 
- 
+    // 3. استخراج التاريخ الميلادي بالعربية
     const gregorianFormatter = new Intl.DateTimeFormat('ar-EG', {
       day: 'numeric',
       month: 'long',
@@ -1543,3 +1452,4 @@ function playSalawat() {
   
 </body>
 </html>
+          دة ناقصةاية
