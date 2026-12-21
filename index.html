@@ -907,7 +907,8 @@ function playSalawat() {
  
 
   
-<!-- 1. ضع هذا السكريبت في أعلى الصفحة (داخل <head> أو بداية <body>) لضمان إيقاف الصوت -->
+
+<!-- 1. ضع هذا الجزء في أعلى الصفحة داخل <head> أو بداية <body> لالتقاط الصوت وإيقافه بدقة -->
 <script>
   window.trackedAudios = new Set();
   const OriginalAudio = window.Audio;
@@ -918,84 +919,136 @@ function playSalawat() {
   };
 </script>
 
-<!-- 2. تصميم مؤقت الإيقاف المخصص (ضعه أسفل مشغل الصوت) -->
+<!-- 2. تنسيق الدائرة العائمة والقائمة الزجاجية الشفافة -->
 <style>
-  .premium-timer-card {
-    max-width: 480px;
-    margin: 25px auto;
-    padding: 24px 20px;
-    border-radius: 22px;
-    background: linear-gradient(145deg, #ffffff, #f0fdfa);
-    border: 1px solid #ccfbf1;
-    box-shadow: 0 10px 30px rgba(15, 118, 110, 0.1);
-    text-align: center;
-    direction: rtl;
-    font-family: inherit;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .timer-header {
+  .floating-timer-circle {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 25px rgba(15, 118, 110, 0.4);
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 10001;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin-bottom: 18px;
-    color: #0f766e;
-    font-size: 17px;
-    font-weight: bold;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
 
-  /* أزرار الاختيار السريع */
+  .floating-timer-circle:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 30px rgba(15, 118, 110, 0.55);
+  }
+
+  .floating-timer-circle.active-running::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 13px;
+    height: 13px;
+    background: #22c55e;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    animation: pulse-dot 1.5s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  .glass-timer-popover {
+    position: fixed;
+    bottom: 92px;
+    left: 24px;
+    width: 320px;
+    max-width: calc(100vw - 48px);
+    padding: 20px 16px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+    text-align: center;
+    direction: rtl;
+    font-family: inherit;
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px) scale(0.95);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .glass-timer-popover.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  .glass-header {
+    color: #0f766e;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
   .quick-presets {
     display: flex;
     justify-content: center;
-    gap: 8px;
-    margin-bottom: 18px;
+    gap: 6px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
   }
 
   .preset-pill {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.85);
     color: #0f766e;
-    border: 1px solid #99f6e4;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 12px;
+    border: 1px solid rgba(15, 118, 110, 0.3);
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 11px;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.2s;
     font-family: inherit;
   }
 
   .preset-pill:hover {
     background: #0f766e;
     color: #ffffff;
-    transform: translateY(-2px);
   }
 
-  /* صناديق إدخال الوقت */
   .time-inputs-wrapper {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 6px;
+    margin-bottom: 16px;
   }
 
   .time-box {
-    background: #ffffff;
-    border: 2px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 8px 6px;
-    width: 74px;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid rgba(15, 118, 110, 0.25);
+    border-radius: 12px;
+    padding: 6px 4px;
+    width: 64px;
   }
 
   .time-box:focus-within {
     border-color: #0f766e;
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
   }
 
   .time-box input {
@@ -1003,14 +1056,13 @@ function playSalawat() {
     border: none;
     outline: none;
     text-align: center;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: bold;
     color: #0f172a;
     background: transparent;
     font-family: inherit;
   }
 
-  /* إخفاء أسهم الزيادة الافتراضية المزعجة */
   .time-box input::-webkit-inner-spin-button,
   .time-box input::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -1019,112 +1071,98 @@ function playSalawat() {
 
   .time-box label {
     display: block;
-    font-size: 11px;
-    color: #64748b;
-    margin-top: 2px;
+    font-size: 10px;
+    color: #475569;
     font-weight: bold;
   }
 
   .time-colon {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: bold;
     color: #0f766e;
-    padding-bottom: 12px;
+    padding-bottom: 10px;
   }
 
-  /* الأزرار الرئيسية */
   .timer-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .btn-start-timer {
     background: linear-gradient(135deg, #0f766e, #115e59);
     color: #ffffff;
     border: none;
-    padding: 11px 26px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s;
-    font-family: inherit;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .btn-start-timer:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.4);
-  }
-
-  .btn-stop-timer {
-    background: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
-    padding: 11px 18px;
-    border-radius: 12px;
+    padding: 9px 20px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.2s;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+  }
+
+  .btn-stop-timer {
+    background: rgba(254, 226, 226, 0.9);
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
     font-family: inherit;
   }
 
-  .btn-stop-timer:hover {
-    background: #fee2e2;
-  }
-
-  /* شاشة العد التنازلي وشريط التقدم */
   .countdown-status-box {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 12px;
-    border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 10px;
+    padding: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
   }
 
   #custom-timer-display {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: bold;
-    color: #1e293b;
-    margin-bottom: 8px;
+    color: #0f172a;
+    margin-bottom: 6px;
   }
 
   .timer-progress-track {
     width: 100%;
-    height: 6px;
-    background: #e2e8f0;
+    height: 5px;
+    background: rgba(15, 118, 110, 0.15);
     border-radius: 10px;
     overflow: hidden;
   }
 
   #timer-progress-fill {
-    width: 100%;
+    width: 0%;
     height: 100%;
     background: linear-gradient(90deg, #d97706, #0f766e);
     transition: width 1s linear;
   }
 </style>
 
-<div class="premium-timer-card">
-  <div class="timer-header">
+<!-- 3. عناصر الدائرة والقائمة المنبثقة (ضعها قبل إغلاق </body>) -->
+<button type="button" id="timerCircleBtn" class="floating-timer-circle" title="مؤقت إيقاف التلاوة">
+  ⏱️
+</button>
+
+<div id="glassTimerMenu" class="glass-timer-popover">
+  <div class="glass-header">
     <span>🌙</span>
-    <span>مؤقت إيقاف التلاوة الذكي</span>
+    <span>مؤقت إيقاف التلاوة</span>
   </div>
 
-  <!-- أزرار تعبئة سريعة للحقول -->
   <div class="quick-presets">
-    <button type="button" class="preset-pill" onclick="fillPreset(0, 0, 30)">30 ثانية</button>
-    <button type="button" class="preset-pill" onclick="fillPreset(0, 15, 0)">15 دقيقة</button>
-    <button type="button" class="preset-pill" onclick="fillPreset(0, 30, 0)">30 دقيقة</button>
+    <button type="button" class="preset-pill" onclick="fillPreset(0, 0, 30)">30 ث</button>
+    <button type="button" class="preset-pill" onclick="fillPreset(0, 15, 0)">15 د</button>
+    <button type="button" class="preset-pill" onclick="fillPreset(0, 30, 0)">30 د</button>
     <button type="button" class="preset-pill" onclick="fillPreset(1, 0, 0)">ساعة</button>
   </div>
 
-  <!-- حقول الإدخال الرقمية -->
   <div class="time-inputs-wrapper">
     <div class="time-box">
       <input type="number" id="input-seconds" min="0" max="59" placeholder="00">
@@ -1142,27 +1180,38 @@ function playSalawat() {
     </div>
   </div>
 
-  <!-- أزرار التحكم -->
   <div class="timer-actions">
-    <button type="button" class="btn-start-timer" onclick="startCustomTimer()">
-      <span>⏱️</span>
-      <span>بدء المؤقت</span>
-    </button>
-    <button type="button" id="stop-custom-timer" class="btn-stop-timer" onclick="cancelCustomTimer()" style="display: none;">
-      إلغاء
-    </button>
+    <button type="button" class="btn-start-timer" onclick="startCustomTimer()">بدء المؤقت</button>
+    <button type="button" id="stop-custom-timer" class="btn-stop-timer" onclick="cancelCustomTimer()" style="display: none;">إلغاء</button>
   </div>
 
-  <!-- حالة المؤقت وشريط التقدم -->
   <div class="countdown-status-box">
-    <div id="custom-timer-display">أدخل الوقت أو اختر مدة سريعة بالأعلى</div>
+    <div id="custom-timer-display">حدد الوقت أو اختر مدة سريعة</div>
     <div class="timer-progress-track">
-      <div id="timer-progress-fill" style="width: 0%;"></div>
+      <div id="timer-progress-fill"></div>
     </div>
   </div>
 </div>
-
+<!-- 4. كود التشغيل والتحكم الكامل (ضعه قبل إغلاق </body>) -->
 <script>
+  const circleBtn = document.getElementById('timerCircleBtn');
+  const glassMenu = document.getElementById('glassTimerMenu');
+
+  circleBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    glassMenu.classList.toggle('show');
+  });
+
+  glassMenu.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  document.addEventListener('click', function() {
+    if (glassMenu.classList.contains('show')) {
+      glassMenu.classList.remove('show');
+    }
+  });
+
   let customTimerInterval = null;
   let totalRemainingSeconds = 0;
   let initialTotalSeconds = 0;
@@ -1195,6 +1244,7 @@ function playSalawat() {
     clearInterval(customTimerInterval);
     getAllActiveAudios().forEach(a => { a.volume = 1.0; });
 
+    circleBtn.classList.add('active-running');
     document.getElementById('stop-custom-timer').style.display = 'inline-block';
     document.getElementById('timer-progress-fill').style.width = '100%';
     updateCustomDisplay();
@@ -1215,6 +1265,7 @@ function playSalawat() {
 
       if (totalRemainingSeconds <= 0) {
         clearInterval(customTimerInterval);
+        circleBtn.classList.remove('active-running');
         allAudios.forEach(a => {
           a.pause();
           a.volume = 1.0;
@@ -1225,7 +1276,7 @@ function playSalawat() {
           pauseBtn.click();
         }
 
-        document.getElementById('custom-timer-display').innerText = '✅ انتهى الوقت وتم إيقاف التلاوة بنجاح';
+        document.getElementById('custom-timer-display').innerText = '✅ تم إيقاف التلاوة بنجاح';
         document.getElementById('stop-custom-timer').style.display = 'none';
       }
     }, 1000);
@@ -1233,6 +1284,7 @@ function playSalawat() {
 
   function cancelCustomTimer() {
     clearInterval(customTimerInterval);
+    circleBtn.classList.remove('active-running');
     getAllActiveAudios().forEach(a => { a.volume = 1.0; });
     document.getElementById('custom-timer-display').innerText = 'تم إلغاء المؤقت';
     document.getElementById('timer-progress-fill').style.width = '0%';
@@ -1244,11 +1296,9 @@ function playSalawat() {
     const m = Math.floor((totalRemainingSeconds % 3600) / 60);
     const s = totalRemainingSeconds % 60;
     const formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    document.getElementById('custom-timer-display').innerText = `⏳ المتبقي للإيقاف: ${formatted}`;
+    document.getElementById('custom-timer-display').innerText = `⏳ المتبقي: ${formatted}`;
   }
 </script>
-
-
 
 
 
