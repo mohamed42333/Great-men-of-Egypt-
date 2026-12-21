@@ -893,7 +893,8 @@ function playSalawat() {
 </script>
   
 
-<script>
+
+  <script>
   window.trackedAudios = new Set();
   const OriginalAudio = window.Audio;
   window.Audio = function(...args) {
@@ -903,6 +904,7 @@ function playSalawat() {
   };
 </script>
 
+<!-- 2. تنسيق الدائرة والقائمة المتجاوبة مع جميع الشاشات -->
 <style>
   .floating-timer-circle {
     position: fixed;
@@ -922,11 +924,16 @@ function playSalawat() {
     align-items: center;
     justify-content: center;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .floating-timer-circle:hover {
     transform: scale(1.08);
     box-shadow: 0 10px 30px rgba(15, 118, 110, 0.55);
+  }
+
+  .floating-timer-circle:active {
+    transform: scale(0.94);
   }
 
   .floating-timer-circle.active-running::after {
@@ -952,19 +959,20 @@ function playSalawat() {
     position: fixed;
     bottom: 92px;
     left: 24px;
-    width: 320px;
-    max-width: calc(100vw - 48px);
+    width: 330px;
+    max-width: calc(100vw - 32px);
     padding: 20px 16px;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
     text-align: center;
     direction: rtl;
     font-family: inherit;
     z-index: 10000;
+    box-sizing: border-box;
     opacity: 0;
     visibility: hidden;
     transform: translateY(15px) scale(0.95);
@@ -997,19 +1005,20 @@ function playSalawat() {
   }
 
   .preset-pill {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
     color: #0f766e;
     border: 1px solid rgba(15, 118, 110, 0.3);
-    padding: 4px 10px;
+    padding: 6px 12px;
     border-radius: 16px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.2s;
     font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .preset-pill:hover {
+  .preset-pill:hover, .preset-pill:active {
     background: #0f766e;
     color: #ffffff;
   }
@@ -1018,13 +1027,11 @@ function playSalawat() {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 16px;
   }
 
- 
-
-    .time-box {
+  .time-box {
     background: rgba(255, 255, 255, 0.95);
     border: 1.5px solid rgba(15, 118, 110, 0.3);
     border-radius: 12px;
@@ -1074,9 +1081,6 @@ function playSalawat() {
     margin-top: 2px;
   }
 
-
-  
-
   .time-colon {
     font-size: 20px;
     font-weight: bold;
@@ -1095,32 +1099,34 @@ function playSalawat() {
     background: linear-gradient(135deg, #0f766e, #115e59);
     color: #ffffff;
     border: none;
-    padding: 9px 20px;
+    padding: 10px 22px;
     border-radius: 10px;
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
     font-family: inherit;
     box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .btn-stop-timer {
-    background: rgba(254, 226, 226, 0.9);
+    background: rgba(254, 226, 226, 0.95);
     color: #dc2626;
     border: 1px solid #fecaca;
-    padding: 9px 14px;
+    padding: 10px 16px;
     border-radius: 10px;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
     font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .countdown-status-box {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.8);
     border-radius: 10px;
     padding: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.9);
   }
 
   #custom-timer-display {
@@ -1144,9 +1150,56 @@ function playSalawat() {
     background: linear-gradient(90deg, #d97706, #0f766e);
     transition: width 1s linear;
   }
+
+  /* ========================================================= */
+  /* ضبط التجاوب التام مع شاشات الهواتف والتابلت (Responsive)   */
+  /* ========================================================= */
+  @media (max-width: 768px) {
+    .floating-timer-circle {
+      bottom: 18px;
+      left: 18px;
+      width: 52px;
+      height: 52px;
+      font-size: 22px;
+    }
+
+    /* توسيط القائمة في الشاشة على الموبايل والتابلت لتبقى واضحة فوق لوحة المفاتيح */
+    .glass-timer-popover {
+      left: 50%;
+      bottom: auto;
+      top: 50%;
+      width: 92%;
+      max-width: 340px;
+      padding: 20px 14px;
+      transform: translate(-50%, -45%) scale(0.95);
+    }
+
+    .glass-timer-popover.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* منع المتصفح من عمل تكبير تلقائي (Zoom) عند الكتابة في الآيفون */
+    .time-box input {
+      font-size: 16px !important;
+    }
+  }
+
+  /* ضبط خاص للشاشات الصغيرة جدًا (عرض أقل من 360px) */
+  @media (max-width: 360px) {
+    .time-box {
+      width: 62px;
+    }
+    .time-inputs-wrapper {
+      gap: 4px;
+    }
+    .preset-pill {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+  }
 </style>
 
-
+<!-- 3. عناصر الدائرة والقائمة المنبثقة (توضع قبل إغلاق </body>) -->
 <button type="button" id="timerCircleBtn" class="floating-timer-circle" title="مؤقت إيقاف التلاوة">
   ⏱️
 </button>
@@ -1166,17 +1219,17 @@ function playSalawat() {
 
   <div class="time-inputs-wrapper">
     <div class="time-box">
-      <input type="number" id="input-seconds" min="0" max="59" placeholder="00">
+      <input type="number" inputmode="numeric" id="input-seconds" min="0" max="59" placeholder="00">
       <label>ثانية</label>
     </div>
     <span class="time-colon">:</span>
     <div class="time-box">
-      <input type="number" id="input-minutes" min="0" max="59" placeholder="00">
+      <input type="number" inputmode="numeric" id="input-minutes" min="0" max="59" placeholder="00">
       <label>دقيقة</label>
     </div>
     <span class="time-colon">:</span>
     <div class="time-box">
-      <input type="number" id="input-hours" min="0" max="24" placeholder="00">
+      <input type="number" inputmode="numeric" id="input-hours" min="0" max="24" placeholder="00">
       <label>ساعة</label>
     </div>
   </div>
@@ -1193,7 +1246,7 @@ function playSalawat() {
     </div>
   </div>
 </div>
-
+<!-- 4. كود التشغيل والتحكم الكامل والمغلق (يُوضع قبل </body> مباشرة) -->
 <script>
   const circleBtn = document.getElementById('timerCircleBtn');
   const glassMenu = document.getElementById('glassTimerMenu');
