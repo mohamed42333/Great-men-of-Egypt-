@@ -940,9 +940,26 @@ function playSalawat() {
   </div>
 </div>
 
+
+  
 <script>
+  // 1. اعتراض ومراقبة أي صوت يتم إنشاؤه بالجافاسكريبت (new Audio)
+  const trackedAudios = new Set();
+  const OriginalAudio = window.Audio;
+  window.Audio = function(...args) {
+    const audioInstance = new OriginalAudio(...args);
+    trackedAudios.add(audioInstance);
+    return audioInstance;
+  };
+
   let customTimerInterval = null;
   let totalRemainingSeconds = 0;
+
+  // دالة تجمع كل الصوتيات الموجودة في الصفحة أو في الجافاسكريبت
+  function getAllActiveAudios() {
+    const domAudios = Array.from(document.querySelectorAll('audio, video'));
+    return [...new Set([...domAudios, ...trackedAudios])];
+  }
 
   function startCustomTimer() {
     const hrs = parseInt(document.getElementById('input-hours').value) || 0;
@@ -957,8 +974,7 @@ function playSalawat() {
     }
 
     clearInterval(customTimerInterval);
-    const audio = document.querySelector('audio');
-    if (audio) audio.volume = 1.0;
+    getAllActiveAudios().forEach(a => { a.volume = 1.0; });
 
     document.getElementById('stop-custom-timer').style.display = 'inline-block';
     updateCustomDisplay();
@@ -967,18 +983,30 @@ function playSalawat() {
       totalRemainingSeconds--;
       updateCustomDisplay();
 
-      // خفض الصوت تدريجيًا في آخر 5 ثوانٍ (إذا كانت المدة الكلية أكبر من 5 ثوانٍ)
-      const currentAudio = document.querySelector('audio');
-      if (currentAudio && totalRemainingSeconds <= 5 && totalRemainingSeconds > 0) {
-        currentAudio.volume = Math.max(0.15, totalRemainingSeconds / 5);
+      const allAudios = getAllActiveAudios();
+
+      // خفض الصوت تدريجيًا في آخر 5 ثوانٍ
+      if (totalRemainingSeconds <= 5 && totalRemainingSeconds > 0) {
+        allAudios.forEach(a => {
+          a.volume = Math.max(0.15, totalRemainingSeconds / 5);
+        });
       }
 
       if (totalRemainingSeconds <= 0) {
         clearInterval(customTimerInterval);
-        if (currentAudio) {
-          currentAudio.pause();
-          currentAudio.volume = 1.0;
+        
+        // إيقاف جميع الصوتيات في الصفحة والجافاسكريبت
+        allAudios.forEach(a => {
+          a.pause();
+          a.volume = 1.0;
+        });
+
+        // محاكاة الضغط على زر الإيقاف في الصفحة إن وُجد لتحديث شكل الزر
+        const pauseBtn = document.querySelector('[id*="pause"], [class*="pause"], .fa-pause');
+        if (pauseBtn && typeof pauseBtn.click === 'function') {
+          pauseBtn.click();
         }
+
         document.getElementById('custom-timer-display').innerText = '✅ انتهى الوقت وتم إيقاف التلاوة!';
         document.getElementById('stop-custom-timer').style.display = 'none';
       }
@@ -987,8 +1015,7 @@ function playSalawat() {
 
   function cancelCustomTimer() {
     clearInterval(customTimerInterval);
-    const audio = document.querySelector('audio');
-    if (audio) audio.volume = 1.0;
+    getAllActiveAudios().forEach(a => { a.volume = 1.0; });
     document.getElementById('custom-timer-display').innerText = 'تم إلغاء المؤقت';
     document.getElementById('stop-custom-timer').style.display = 'none';
   }
@@ -1002,6 +1029,8 @@ function playSalawat() {
     document.getElementById('custom-timer-display').innerText = `⏳ المتبقي للإيقاف: ${formatted}`;
   }
 </script>
+
+
 <!-- نهاية مؤقت الإيقاف المخصص -->
 
 
