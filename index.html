@@ -899,103 +899,111 @@ function playSalawat() {
 
 
 
-   
-
-  <!-- بداية أداة مؤقت النوم الذكي -->
-<div id="sleep-timer-box" style="max-width: 500px; margin: 20px auto; padding: 16px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center; direction: rtl; font-family: inherit;">
-  <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;">
-    <span style="font-size: 20px;">🌙</span>
-    <strong style="color: #0f766e; font-size: 16px;">مؤقت إيقاف التلاوة تلقائيًا (قبل النوم)</strong>
+  <!-- بداية مؤقت الإيقاف المخصص بالثواني والدقائق والساعات -->
+<div id="custom-sleep-timer" style="max-width: 520px; margin: 20px auto; padding: 18px; border-radius: 16px; background: #f8fafc; border: 1px solid #cbd5e1; text-align: center; direction: rtl; font-family: inherit; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+  <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px;">
+    <span style="font-size: 20px;">⏱️</span>
+    <strong style="color: #0f766e; font-size: 16px;">مؤقت إيقاف التلاوة المخصص</strong>
   </div>
 
-  <!-- أزرار اختيار المدة -->
-  <div id="timer-buttons" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px;">
-    <button onclick="startSleepTimer(10)" class="timer-btn">10 دقائق</button>
-    <button onclick="startSleepTimer(15)" class="timer-btn">15 دقيقة</button>
-    <button onclick="startSleepTimer(30)" class="timer-btn">30 دقيقة</button>
-    <button onclick="startSleepTimer(60)" class="timer-btn">ساعة كاملة</button>
-    <button id="cancel-timer-btn" onclick="cancelSleepTimer()" style="display: none; background: #fee2e2; color: #dc2626; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: inherit;">
-      ❌ إلغاء المؤقت
+  <!-- حقول إدخال الوقت يدويًا -->
+  <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 14px;">
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <input type="number" id="input-seconds" min="0" max="59" placeholder="00" style="width: 65px; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px; text-align: center; font-size: 16px; font-weight: bold;">
+      <span style="font-size: 12px; color: #64748b; margin-top: 4px;">ثانية</span>
+    </div>
+    <span style="font-size: 20px; font-weight: bold; margin-bottom: 18px;">:</span>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <input type="number" id="input-minutes" min="0" max="59" placeholder="00" style="width: 65px; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px; text-align: center; font-size: 16px; font-weight: bold;">
+      <span style="font-size: 12px; color: #64748b; margin-top: 4px;">دقيقة</span>
+    </div>
+    <span style="font-size: 20px; font-weight: bold; margin-bottom: 18px;">:</span>
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <input type="number" id="input-hours" min="0" max="24" placeholder="00" style="width: 65px; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px; text-align: center; font-size: 16px; font-weight: bold;">
+      <span style="font-size: 12px; color: #64748b; margin-top: 4px;">ساعة</span>
+    </div>
+  </div>
+
+  <!-- أزرار البدء والإلغاء -->
+  <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 12px;">
+    <button onclick="startCustomTimer()" style="background: #0f766e; color: #ffffff; border: none; padding: 9px 20px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: bold; font-family: inherit;">
+      ▶️ ابدأ المؤقت
+    </button>
+    <button id="stop-custom-timer" onclick="cancelCustomTimer()" style="display: none; background: #fee2e2; color: #dc2626; border: none; padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: bold; font-family: inherit;">
+      ❌ إلغاء
     </button>
   </div>
 
-  <!-- عداد الوقت المتبقي -->
-  <div id="sleep-timer-status" style="font-size: 14px; color: #475569; font-weight: bold; min-height: 22px;">
-    اختر المدة لإيقاف الصوت تلقائيًا
+  <!-- شاشة عرض العد التنازلي -->
+  <div id="custom-timer-display" style="font-size: 15px; color: #334155; font-weight: bold; background: #ffffff; padding: 8px; border-radius: 8px; border: 1px dashed #cbd5e1;">
+    حدد الوقت بالثواني أو الدقائق ثم اضغط "ابدأ المؤقت"
   </div>
 </div>
 
-<style>
-  .timer-btn {
-    background: #ffffff;
-    color: #0f766e;
-    border: 1px solid #0f766e;
-    padding: 7px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: bold;
-    font-family: inherit;
-    transition: all 0.2s;
-  }
-  .timer-btn:hover {
-    background: #0f766e;
-    color: #ffffff;
-  }
-</style>
-
 <script>
-  let sleepInterval = null;
-  let remainingSeconds = 0;
+  let customTimerInterval = null;
+  let totalRemainingSeconds = 0;
 
-  function startSleepTimer(minutes) {
-    clearInterval(sleepInterval);
-    remainingSeconds = minutes * 60;
-    
+  function startCustomTimer() {
+    const hrs = parseInt(document.getElementById('input-hours').value) || 0;
+    const mins = parseInt(document.getElementById('input-minutes').value) || 0;
+    const secs = parseInt(document.getElementById('input-seconds').value) || 0;
+
+    totalRemainingSeconds = (hrs * 3600) + (mins * 60) + secs;
+
+    if (totalRemainingSeconds <= 0) {
+      alert('من فضلك أدخل وقتًا صحيحًا (ثانية واحدة على الأقل).');
+      return;
+    }
+
+    clearInterval(customTimerInterval);
     const audio = document.querySelector('audio');
-    if (audio) audio.volume = 1.0; // التأكد من أن الصوت كامل في البداية
+    if (audio) audio.volume = 1.0;
 
-    document.getElementById('cancel-timer-btn').style.display = 'inline-block';
-    updateTimerUI();
+    document.getElementById('stop-custom-timer').style.display = 'inline-block';
+    updateCustomDisplay();
 
-    sleepInterval = setInterval(() => {
-      remainingSeconds--;
-      updateTimerUI();
+    customTimerInterval = setInterval(() => {
+      totalRemainingSeconds--;
+      updateCustomDisplay();
 
-      // خفض الصوت تدريجيًا في آخر 10 ثوانٍ
+      // خفض الصوت تدريجيًا في آخر 5 ثوانٍ (إذا كانت المدة الكلية أكبر من 5 ثوانٍ)
       const currentAudio = document.querySelector('audio');
-      if (currentAudio && remainingSeconds <= 10 && remainingSeconds > 0) {
-        currentAudio.volume = Math.max(0.1, remainingSeconds / 10);
+      if (currentAudio && totalRemainingSeconds <= 5 && totalRemainingSeconds > 0) {
+        currentAudio.volume = Math.max(0.15, totalRemainingSeconds / 5);
       }
 
-      if (remainingSeconds <= 0) {
-        clearInterval(sleepInterval);
+      if (totalRemainingSeconds <= 0) {
+        clearInterval(customTimerInterval);
         if (currentAudio) {
           currentAudio.pause();
-          currentAudio.volume = 1.0; // إعادة مستوى الصوت الطبيعي للمرة القادمة
+          currentAudio.volume = 1.0;
         }
-        document.getElementById('sleep-timer-status').innerText = '✅ تم إيقاف التلاوة تلقائيًا. نومًا هنيئًا!';
-        document.getElementById('cancel-timer-btn').style.display = 'none';
+        document.getElementById('custom-timer-display').innerText = '✅ انتهى الوقت وتم إيقاف التلاوة!';
+        document.getElementById('stop-custom-timer').style.display = 'none';
       }
     }, 1000);
   }
 
-  function cancelSleepTimer() {
-    clearInterval(sleepInterval);
+  function cancelCustomTimer() {
+    clearInterval(customTimerInterval);
     const audio = document.querySelector('audio');
     if (audio) audio.volume = 1.0;
-    document.getElementById('sleep-timer-status').innerText = 'تم إلغاء المؤقت';
-    document.getElementById('cancel-timer-btn').style.display = 'none';
+    document.getElementById('custom-timer-display').innerText = 'تم إلغاء المؤقت';
+    document.getElementById('stop-custom-timer').style.display = 'none';
   }
 
-  function updateTimerUI() {
-    const mins = Math.floor(remainingSeconds / 60);
-    const secs = remainingSeconds % 60;
-    const formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    document.getElementById('sleep-timer-status').innerText = `⏳ سيتوقف الصوت خلال: ${formattedTime}`;
+  function updateCustomDisplay() {
+    const h = Math.floor(totalRemainingSeconds / 3600);
+    const m = Math.floor((totalRemainingSeconds % 3600) / 60);
+    const s = totalRemainingSeconds % 60;
+
+    const formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    document.getElementById('custom-timer-display').innerText = `⏳ المتبقي للإيقاف: ${formatted}`;
   }
 </script>
-<!-- نهاية أداة مؤقت النوم الذكي -->
+<!-- نهاية مؤقت الإيقاف المخصص -->
+
 
 
 
