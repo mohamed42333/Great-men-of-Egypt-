@@ -891,5 +891,87 @@ function playSalawat() {
   start();
   route();
 </script>
+
+
+
+
+
+
+
+<!-- بداية كود الزر العائم الثابت -->
+<style>
+  .floating-quran-btn {
+    position: fixed;
+    bottom: 22px;
+    left: 22px; /* يظهر في أسفل اليسار ليناسب المواقع العربية */
+    z-index: 9999;
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    text-decoration: none;
+  }
+
+  .floating-quran-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.45);
+    background: linear-gradient(135deg, #115e59, #134e4a);
+  }
+
+  .floating-quran-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* تحسين الحجم على شاشات الموبايل */
+  @media (max-width: 600px) {
+    .floating-quran-btn {
+      bottom: 16px;
+      left: 16px;
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<button id="floatingActionBtn" class="floating-quran-btn" title="العودة إلى مشغل القرآن">
+  <span>🎧</span>
+  <span>المشغل الصوتي</span>
+</button>
+
+<script>
+  document.getElementById('floatingActionBtn').addEventListener('click', function () {
+    // 1. محاولة العثور على عنصر الصوت في الصفحة والانتقال إليه بنعومة
+    const audioElement = document.querySelector('audio');
+    
+    if (audioElement) {
+      audioElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      // 2. في حال كانت الأقسام تُعرض وتُخفى بالجافاسكريبت، يصعد لأعلى الصفحة
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+</script>
+<!-- نهاية كود الزر العائم الثابت -->
+
+
+
+
+
+
+
+
+
+
+  
 </body>
 </html>
