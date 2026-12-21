@@ -1308,6 +1308,72 @@ function playSalawat() {
 
 
 
+<!-- بداية شريط التاريخ الهجري والترحيب التلقائي -->
+<div id="hijri-date-banner" style="max-width: 720px; margin: 12px auto 20px auto; padding: 10px 18px; border-radius: 50px; background: linear-gradient(90deg, #f0fdfa, #ffffff, #f0fdfa); border: 1px solid #99f6e4; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; direction: rtl; font-family: inherit; font-size: 14px;">
+  
+  <!-- الترحيب التلقائي حسب توقيت اليوم -->
+  <div style="display: flex; align-items: center; gap: 6px; color: #0f766e; font-weight: bold;">
+    <span id="time-greeting-icon">☀️</span>
+    <span id="time-greeting-text">طاب يومك بذكر الله</span>
+  </div>
+
+  <!-- التاريخ الهجري والميلادي -->
+  <div style="display: flex; align-items: center; gap: 8px; color: #334155; font-weight: bold; font-size: 13px;">
+    <span>📅</span>
+    <span id="hijri-date-text">جاري ضبط التاريخ...</span>
+    <span style="color: #cbd5e1;">|</span>
+    <span id="gregorian-date-text" style="color: #64748b; font-weight: normal;"></span>
+  </div>
+</div>
+
+<script>
+  function updateIslamicHeader() {
+    const now = new Date();
+    const hour = now.getHours();
+
+    // 1. تحديد الترحيب والأيقونة حسب وقت الزائر
+    const greetingTextEl = document.getElementById('time-greeting-text');
+    const greetingIconEl = document.getElementById('time-greeting-icon');
+
+    if (hour >= 4 && hour < 12) {
+      greetingIconEl.innerText = '🌅';
+      greetingTextEl.innerText = 'صباح الخير، طاب يومك بتلاوة القرآن';
+    } else if (hour >= 12 && hour < 17) {
+      greetingIconEl.innerText = '☀️';
+      greetingTextEl.innerText = 'بارك الله في يومك ووقتك';
+    } else if (hour >= 17 && hour < 21) {
+      greetingIconEl.innerText = '🌇';
+      greetingTextEl.innerText = 'مساء الخير، طاب مساؤك بذكر الله';
+    } else {
+      greetingIconEl.innerText = '🌙';
+      greetingTextEl.innerText = 'طابت ليلتك بذكر الله وتلاوة القرآن';
+    }
+
+    // 2. استخراج التاريخ الهجري تلقائيًا بدقة باستخدام تقويم أم القرى
+    try {
+      const hijriFormatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('hijri-date-text').innerText = hijriFormatter.format(now);
+    } catch (e) {
+      document.getElementById('hijri-date-text').innerText = 'التقويم الهجري';
+    }
+
+    // 3. استخراج التاريخ الميلادي بالعربية
+    const gregorianFormatter = new Intl.DateTimeFormat('ar-EG', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    document.getElementById('gregorian-date-text').innerText = gregorianFormatter.format(now);
+  }
+
+  updateIslamicHeader();
+</script>
+<!-- نهاية شريط التاريخ الهجري والترحيب التلقائي -->
 
 
 
